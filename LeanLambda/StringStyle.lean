@@ -2482,7 +2482,7 @@ section Substitution
           have hQ₁''Q₂'' : .lam x Q₁'' =α .lam y Q₂'' := AlphaEquiv.lam_eq_iff.mp hρQ₁''Q₂''
           exact IH' hsizeQ₁'' ⟨hnexz, hneyz⟩ ⟨hP₁P₂, hQ₁''Q₂''⟩
 
-  theorem subst_congr_α {M N M' N' x} :
+  theorem subst_congrα {M N M' N' x} :
     M =α M' → N =α N' → subst x N M =α subst x N' M' := by
     intro hMM' hNN'
     have ⟨z, hz⟩ := List.exists_string_not_in [x]
@@ -2604,7 +2604,7 @@ section Substitution
           have hsNM : subst x N (.lam z M) =α .lam w (subst x N M') := subst_lam₄ hnexz ⟨hwN, hnewx⟩ hMM'
           have hsLNM : subst y L (.lam w (subst x N M')) =α .lam w (subst y L (subst x N M')) :=
             subst_lam₄ (Ne.symm hnewy) ⟨hwL, hnewy⟩ .refl
-          rw [AlphaEquiv.subst_left (subst_congr_α hsNM .refl)]
+          rw [AlphaEquiv.subst_left (subst_congrα hsNM .refl)]
           rw [AlphaEquiv.subst_left hsLNM]
           cases Classical.em (y = z)
           case inl heqyz =>
@@ -2615,10 +2615,10 @@ section Substitution
             have hyM' : y ∉ fvar M' := by
               intro h; have h' := Rename_fvar_upper hrMM' h; simp [Ne.symm hnewy] at h'
             have hM'M' : M' =α subst y L M' := subst_nofree_same hyM'
-            apply AlphaEquiv.lam_eq_iff.mpr (.trans (IH' hsize ⟨hxL, hnexy⟩) (subst_congr_α (.symm hM'M') .refl))
+            apply AlphaEquiv.lam_eq_iff.mpr (.trans (IH' hsize ⟨hxL, hnexy⟩) (subst_congrα (.symm hM'M') .refl))
           case inr hneyz =>
             have hsLM : subst y L (.lam z M) =α .lam w (subst y L M') := subst_lam₄ hneyz ⟨hwL, hnewy⟩ hMM'
-            rw [AlphaEquiv.subst_right (subst_congr_α hsLM .refl)]
+            rw [AlphaEquiv.subst_right (subst_congrα hsLM .refl)]
             have hsLNLM : subst x (subst y L N) (.lam w (subst y L M')) =α .lam w (subst x (subst y L N) (subst y L M')) :=
               subst_lam₄ (Ne.symm hnewx) ⟨hwNL, hnewx⟩ .refl
             rw [AlphaEquiv.subst_right hsLNLM]
@@ -2665,12 +2665,12 @@ section Substitution
       case inl heqyz =>
         cases heqyz
         rw [AlphaEquiv.subst_right (.symm subst_refl)]
-        rw [AlphaEquiv.subst_right (subst_congr_α .refl (.symm subst_refl))]
+        rw [AlphaEquiv.subst_right (subst_congrα .refl (.symm subst_refl))]
         exact AlphaEquiv.refl
       case inr hnexy =>
         have heqxz : x = z := hxyz.resolve_right hnexy; cases heqxz; clear hxyz
         have hz' := Or.resolve_right hz (Ne.symm hnexy); clear hz
-        rw [AlphaEquiv.subst_right (subst_congr_α (.symm (subst_nofree_same hz'.left)) .refl)]
+        rw [AlphaEquiv.subst_right (subst_congrα (.symm (subst_nofree_same hz'.left)) .refl)]
         rw [AlphaEquiv.subst_right (.symm (subst_nofree_same hz'.left))]
         exact AlphaEquiv.symm (subst_nofree_same hz'.left)
     case inr hxyz =>
@@ -2693,12 +2693,12 @@ section Substitution
           exact h
         have hsubst₁ : subst z (subst x (v z) N) M =α M := AlphaEquiv.symm (subst_nofree_same hz'.left)
         have hsubst₂ : subst z (subst x (v z) N) (v z) =α subst x (v z) N := by rw [subst_var_eq]; exact .refl
-        exact AlphaEquiv.trans (substitution_lemma ⟨hxN, hnexz⟩) (subst_congr_α hsubst₁ hsubst₂)
+        exact AlphaEquiv.trans (substitution_lemma ⟨hxN, hnexz⟩) (subst_congrα hsubst₁ hsubst₂)
       case inr hnexy =>
         rw [AlphaEquiv.subst_right (substitution_lemma (by simp [mem_fvar_var_iff, hnexy, hnexz]))]
         have hrevN : subst z (.v y) (subst y (.v z) N) =α N := subst_var_revert (Or.inl hz'.right)
         have hrevM : M =α subst z (.v y) M := subst_nofree_same hz'.left
-        exact subst_congr_α hrevM (.symm hrevN)
+        exact subst_congrα hrevM (.symm hrevN)
 
   /-
     Proof sketch for the `y ≠ x` case:
@@ -2712,7 +2712,7 @@ section Substitution
     intro hy
     cases Classical.em (y = x)
     case inl heqyx =>
-      cases heqyx; rw [AlphaEquiv.subst_right (subst_congr_α (.symm subst_refl) .refl)]
+      cases heqyx; rw [AlphaEquiv.subst_right (subst_congrα (.symm subst_refl) .refl)]
       exact AlphaEquiv.refl
     case inr hneyx =>
       have hy' := hy.resolve_right hneyx; clear hy
@@ -2724,10 +2724,16 @@ section Substitution
       have hzxyM : z ∉ fvar (subst x (v y) M) :=
         subst_fvar_notin_notin_then_notin hzM (by simp [mem_fvar_var_iff, hnezy])
       rw [AlphaEquiv.subst_right (subst_rectify_outer (y:=x) (Or.inl ⟨hzxyM, hzN⟩))]
-      rw [AlphaEquiv.subst_right (subst_congr_α (substitution_lemma ⟨hxxzN, Ne.symm hneyx⟩) .refl)]
-      rw [AlphaEquiv.subst_right (subst_congr_α (subst_congr_α (.symm (subst_nofree_same hy')) .refl) .refl)]
+      rw [AlphaEquiv.subst_right (subst_congrα (substitution_lemma ⟨hxxzN, Ne.symm hneyx⟩) .refl)]
+      rw [AlphaEquiv.subst_right (subst_congrα (subst_congrα (.symm (subst_nofree_same hy')) .refl) .refl)]
       rw [subst_var_eq]
       exact subst_rectify_outer (Or.inl ⟨hzM, hzN⟩)
+
+  theorem redex_congrα {M M' N N' x y} : .lam x M =α .lam y M' → N =α N' → subst x N M =α subst y N' M' := by
+    intro hMM' hNN'
+    have ⟨hy, hequiv⟩ := AlphaEquiv.lam_iff_subst.mp hMM'
+    rw [AlphaEquiv.subst_right (subst_congrα hequiv (.symm hNN'))]
+    exact subst_rectify_inner hy
 
   /-
     Proof sketch:
@@ -2747,9 +2753,9 @@ section Substitution
       cases h
       case inl h => exact subst_fvar_notin_notin_then_notin h (by simp [mem_fvar_var_iff, Ne.symm hnezy])
       case inr h => cases h; exact subst_fvar_notin_notin (by simp [mem_fvar_var_iff, Ne.symm hnezy])
-    rw [AlphaEquiv.subst_left (subst_congr_α (subst_rectify_inner (y:=z) (Or.inl hzM)) .refl)]
+    rw [AlphaEquiv.subst_left (subst_congrα (subst_rectify_inner (y:=z) (Or.inl hzM)) .refl)]
     rw [AlphaEquiv.subst_left (substitution_lemma ⟨hzL, hnezy⟩)]
-    rw [AlphaEquiv.subst_left (subst_congr_α (.symm (subst_nofree_same hyxzM)) .refl)]
+    rw [AlphaEquiv.subst_left (subst_congrα (.symm (subst_nofree_same hyxzM)) .refl)]
     exact AlphaEquiv.symm (subst_rectify_inner (Or.inl hzM))
 
 end Substitution
@@ -2777,6 +2783,9 @@ section MainResults
   theorem subst_rectify_outer {M N x y z} : (z ∉ fvar M ∧ z ∉ fvar N) ∨ z = y →
     subst x N M =α subst z (.v y) (subst x (subst y (.v z) N) M) :=
     Λ.subst_rectify_outer
+
+  theorem redex_congrα {M M' N N' x y} : .lam x M =α .lam y M' → N =α N' → subst x N M =α subst y N' M' :=
+    Λ.redex_congrα
 
   theorem substitution_lemma {M N L x y} : x ∉ fvar L ∧ x ≠ y →
     subst y L (subst x N M) =α subst x (subst y L N) (subst y L M) :=
