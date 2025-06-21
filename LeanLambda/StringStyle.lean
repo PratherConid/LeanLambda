@@ -955,8 +955,8 @@ section BoundVariableUniformRenaming
       case inl heqwx =>
         cases heqwx; simp only [rename, bvUR]
         cases Classical.em (x = y)
-        case inl heqxy => cases heqxy; simp [rename_refl]
-        case inr hnexy => simp [hnexy, rename]
+        case inl heqxy => cases heqxy; simp [rename_refl, bvUR]
+        case inr hnexy => simp [hnexy, rename, bvUR]
       case inr hite =>
         simp only [rename, bvUR]
         rw [Logic.ite_map (f:=rename x y), Logic.ite_map (f:=bvUR y z)]
@@ -1135,6 +1135,7 @@ section VariableExchange
       rw [mem_avar_app_iff, not_or] at hx
       simp only [vxchg, rename]
       rw [IHM hx.left, IHN hx.right]
+      rfl
     case lam z M IHM =>
       rw [mem_avar_lam_iff, not_or] at hx
       rw [vxchg, avUR_lam]
@@ -1153,7 +1154,7 @@ section VariableExchange
 
   theorem vxchg_in_bvar {M x u v} : x ∈ bvar M ↔ sxchg u v x ∈ bvar (vxchg u v M) := by
     induction M
-    case v _ => simp [bvar]
+    case v _ => simp [bvar, vxchg]
     case app M N IHM IHN => simp only [vxchg, mem_bvar_app_iff]; rw [← IHM, IHN]
     case lam z M IHM => simp [vxchg, mem_bvar_lam_iff, ← IHM, ← sxchg_isom]
 
@@ -2034,7 +2035,7 @@ section Substitution
 
   theorem subst_var_structEq {M x y} : M =ₛ subst x (.v y) M := by
     generalize hm : size M = m
-    induction m using Nat.strongInductionOn generalizing M
+    induction m using Nat.strongRecOn generalizing M
     case ind n IH =>
       cases hm; cases M
       case v z => cases Classical.em (z = x) <;> simp [subst, structEq, struct, *]
@@ -2051,7 +2052,7 @@ section Substitution
 
   theorem subst_nofree_same {M N x} : x ∉ fvar M → M =α subst x N M := by
     generalize hm : size M = m
-    induction m using Nat.strongInductionOn generalizing M <;> intro hx
+    induction m using Nat.strongRecOn generalizing M <;> intro hx
     case ind n IH =>
       cases M
       case v y =>
@@ -2086,7 +2087,7 @@ section Substitution
 
   theorem subst_refl {M x} : M =α subst x (.v x) M := by
     generalize hm : M.size = m
-    induction m using Nat.strongInductionOn generalizing M
+    induction m using Nat.strongRecOn generalizing M
     case ind m IH =>
       cases hm
       cases M
@@ -2109,7 +2110,7 @@ section Substitution
     (x ∈ fvar M → (∀ y, (y ∈ fvar (subst x N M)) ↔ ((y ∈ fvar M ∧ y ≠ x) ∨ y ∈ fvar N))) ∧
     (x ∉ fvar M → (∀ y, (y ∈ fvar (subst x N M)) ↔ (y ∈ fvar M))) := by
     generalize hm : M.size = m;
-    induction m using Nat.strongInductionOn generalizing M <;> cases hm
+    induction m using Nat.strongRecOn generalizing M <;> cases hm
     case ind IH =>
       have IH' := fun {P} h => IH (size P) h rfl; clear IH
       cases M
@@ -2246,7 +2247,7 @@ section Substitution
   -/
   private theorem AlphaEquiv_lam_iff_subst_lemma {M N x y} : y ∉ fvar M ∨ y = x → (.lam x M =α .lam y N ↔ N =α subst x (.v y) M) := by
     generalize hm : size M = m
-    induction m using Nat.strongInductionOn generalizing M N x y <;> cases hm
+    induction m using Nat.strongRecOn generalizing M N x y <;> cases hm
     case ind IH =>
       have IH' := fun {M N x y} h => @IH (size M) h M N x y rfl; clear IH
       intro hy; cases M
@@ -2398,7 +2399,7 @@ section Substitution
     x ≠ z ∧ y ≠ z → .lam x P₁ =α .lam y P₂ ∧ .lam x Q₁ =α .lam y Q₂ →
     .lam x (subst z P₁ Q₁) =α .lam y (subst z P₂ Q₂) := by
     generalize hq : Q₁.size = q
-    induction q using Nat.strongInductionOn generalizing P₁ P₂ Q₁ Q₂ x y z <;> cases hq
+    induction q using Nat.strongRecOn generalizing P₁ P₂ Q₁ Q₂ x y z <;> cases hq
     case ind IH =>
       have IH' := fun {P₁ P₂ Q₁' Q₂' x y z} h => @IH (size Q₁') h P₁ P₂ Q₁' Q₂' x y z rfl; clear IH
       intro ⟨hnexz, hneyz⟩ ⟨hP₁P₂, hQ₁Q₂⟩
@@ -2503,7 +2504,7 @@ section Substitution
     .lam x P₁ =α .lam y P₂ ∧ .lam x Q₁ =α .lam y Q₂ →
     .lam x (subst x P₁ Q₁) =α .lam y (subst y P₂ Q₂) := by
     generalize hq : Q₁.size = q
-    induction q using Nat.strongInductionOn generalizing P₁ P₂ Q₁ Q₂ x y <;> cases hq
+    induction q using Nat.strongRecOn generalizing P₁ P₂ Q₁ Q₂ x y <;> cases hq
     case ind IH =>
       have IH' := fun {P₁ P₂ Q₁' Q₂ x y} h => @IH (size Q₁') h P₁ P₂ Q₁' Q₂ x y rfl; clear IH
       intro ⟨hP₁P₂, hQ₁Q₂⟩
@@ -2567,7 +2568,7 @@ section Substitution
   theorem substitution_lemma {M N L x y} : x ∉ fvar L ∧ x ≠ y →
     subst y L (subst x N M) =α subst x (subst y L N) (subst y L M) := by
     generalize hm : M.size = m
-    induction m using Nat.strongInductionOn generalizing M N L x y; cases hm
+    induction m using Nat.strongRecOn generalizing M N L x y; cases hm
     case ind IH =>
       have IH' := fun {M N L x y} h => @IH M.size h M N L x y rfl; clear IH
       intro ⟨hxL, hnexy⟩
