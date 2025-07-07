@@ -104,7 +104,7 @@ section FVarBVar
     rw [fvar, List.mem_filter]; simp
 
   theorem notin_fvar_lam_iff {x : String} {M : Λ} {y : String} : y ∉ (lam x M).fvar ↔ y ∉ M.fvar ∨ y = x := by
-    rw [mem_fvar_lam_iff]; rw [Classical.not_and_iff_or_not_not, Classical.not_not]
+    rw [mem_fvar_lam_iff]; rw [Classical.not_and_iff_not_or_not, Classical.not_not]
 
   theorem mem_bvar_var_iff {x y} : (y ∈ bvar (.v x)) ↔ False := by
     rw [bvar]; simp
@@ -373,7 +373,7 @@ section Rename
             rw [Logic.or_iff_or_iff_not_imp_left]; intro _; exact s
           rw [and_iff_left_iff_imp]; intro heq; rw [heq]; apply Ne.symm hney
         case right =>
-          rw [Classical.not_and_iff_or_not_not, Classical.not_not] at hf
+          rw [Classical.not_and_iff_not_or_not, Classical.not_not] at hf
           cases Classical.em (x ∈ M.fvar)
           case inl hxM =>
             rw [(IHM IH).left hxM]
@@ -660,7 +660,7 @@ section NoUnder
       cases Classical.em (x = z)
       case inl heqxz => cases heqxz; simp [noFUnder]
       case inr hnexz =>
-        simp only [noFUnder, Ne.symm hnexz, decide_False, Bool.false_or]
+        simp only [noFUnder, Ne.symm hnexz, decide_false, Bool.false_or]
         cases Classical.em (z = y) <;> simp_all
 
   theorem nobind_and_noFUnder_implies_noUnder {M x y} : x ∉ bvar M → noFUnder x y M → noUnder x y M := by
@@ -677,7 +677,7 @@ section NoUnder
       cases Classical.em (z = x)
       case inl heqzx => cases heqzx; rw [mem_bvar_lam_iff] at hx; simp at hx
       case inr hnezx =>
-        simp only [hnezx, decide_False, Bool.false_or] at hn
+        simp only [hnezx, decide_false, Bool.false_or] at hn
         rw [mem_bvar_lam_iff, not_or] at hx
         cases Classical.em (z = y)
         case inl heqzy =>
@@ -696,11 +696,11 @@ section NoUnder
       cases Classical.em (w = x)
       case inl heqwx => cases heqwx; simp [rename, *]
       case inr hnewx =>
-        simp only [rename, noFUnder, hnewx, if_false, decide_False, Bool.false_or] at hxz hyz ⊢
+        simp only [rename, noFUnder, hnewx, if_false, decide_false, Bool.false_or] at hxz hyz ⊢
         cases Classical.em (w = y)
         case inl heqwy => cases heqwy; simp
         case inr hnewy =>
-          simp only [hnewy, if_false, decide_False, Bool.false_or] at hxz hyz ⊢
+          simp only [hnewy, if_false, decide_false, Bool.false_or] at hxz hyz ⊢
           cases Classical.em (w = z)
           case inl heqwz =>
             cases heqwz; simp only [if_true, decide_eq_true_iff] at hxz hyz ⊢
@@ -719,7 +719,7 @@ section NoUnder
       cases hMN
       case lam₁ hy => simp [noFUnder]
       case lam₂ N hnezx hnezy hr =>
-        rw [noFUnder]; simp only [*, decide_False, Bool.false_or, if_false]
+        rw [noFUnder]; simp only [*, decide_false, Bool.false_or, if_false]
         apply IHM hr
 
   theorem noFUnder_refl {M x} : noFUnder x x M := by
@@ -813,7 +813,7 @@ section BoundVariableUniformRenaming
           case inr hxN =>
             rw [IHN.right hxN, Logic.or_2_3_right, Logic.or_iff_or_iff_not_imp_right]
             intro hnezy; rw [or_and_right, Logic.or_iff_or_iff_not_imp_left]
-            intro hz; rw [Classical.not_and_iff_or_not_not, Classical.not_not] at hz
+            intro hz; rw [Classical.not_and_iff_not_or_not, Classical.not_not] at hz
             apply Iff.symm; rw [and_iff_left_iff_imp]; intro hz' heqzx; cases heqzx
             exact hxN hz'
         case inr hxM =>
@@ -1069,7 +1069,7 @@ section BoundVariableUniformRenaming
         cases Classical.em (w = x)
         case inl heqwx => cases heqwx; simp
         case inr hnewx =>
-          simp only [hnewx, decide_False, Bool.false_or] at hny hnz ⊢
+          simp only [hnewx, decide_false, Bool.false_or] at hny hnz ⊢
           cases Classical.em (w = z)
           case inl heqwz =>
             cases heqwz; simp only [if_true, decide_eq_true_iff] at hnz ⊢
